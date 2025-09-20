@@ -1,0 +1,33 @@
+package com.example.todo_app.service;
+
+import com.example.todo_app.model.Notification;
+import com.example.todo_app.repository.NotificationRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class NotificationService {
+    private final NotificationRepository notificationRepository;
+
+    public NotificationService(NotificationRepository notificationRepository) {
+        this.notificationRepository = notificationRepository;
+    }
+
+    public Notification createNotification(Notification notification) {
+        return notificationRepository.save(notification);
+    }
+
+    public List<Notification> getUserNotifications(Long userId) {
+        return notificationRepository.findByUserId(userId);
+    }
+
+    public List<Notification> getPendingUserNotifications(Long userId) {
+        return notificationRepository.findPendingByUserId(userId);
+    }
+
+    public Notification getNotificationById(Long id) {
+        return notificationRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Notification not found"));
+    }
+}

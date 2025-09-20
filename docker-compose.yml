@@ -19,20 +19,39 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    container_name: todo_app_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   todo-app:
     build: .
     container_name: todo_app_backend
     ports:
       - "8080:8080"
     environment:
-      - SPRING_PROFILES_ACTIVE=postgresql
+      - SPRING_PROFILES_ACTIVE=redis,postgresql
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/todo_app
       - SPRING_DATASOURCE_USERNAME=postgres
       - SPRING_DATASOURCE_PASSWORD=password
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     restart: unless-stopped
 
 volumes:
   postgres_data:
+  redis_data:

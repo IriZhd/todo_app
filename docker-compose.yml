@@ -24,6 +24,7 @@ services:
     container_name: todo_app_redis
     ports:
       - "6379:6379"
+    command: redis-server --save 60 1 --loglevel warning --requirepass ""
     volumes:
       - redis_data:/data
     restart: unless-stopped
@@ -33,25 +34,53 @@ services:
       timeout: 5s
       retries: 5
 
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: todo_app_rabbitmq
+    ports:
+      - "5672:5672"   # AMQP protocol
+      - "15672:15672" # Management UI
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "rabbitmqctl", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   todo-app:
     build: .
     container_name: todo_app_backend
     ports:
       - "8080:8080"
     environment:
-      - SPRING_PROFILES_ACTIVE=redis,postgresql
+      - SPRING_PROFILES_ACTIVE=rabbitmq,redis,postgresql
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/todo_app
       - SPRING_DATASOURCE_USERNAME=postgres
       - SPRING_DATASOURCE_PASSWORD=password
-      - SPRING_DATA_REDIS_HOST=redis
-      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_REDIS_HOST=redis
+      - SPRING_REDIS_PORT=6379
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_RABBITMQ_PORT=5672
+      - SPRING_RABBITMQ_USERNAME=guest
+      - SPRING_RABBITMQ_PASSWORD=guest
+      - RABBITMQ_EXCHANGE=todo-exchange
+      - RABBITMQ_QUEUE=todo-queue
+      - RABBITMQ_ROUTING_KEY=todo-routing-key
     depends_on:
       postgres:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
     restart: unless-stopped
 
 volumes:
   postgres_data:
   redis_data:
+  rabbitmq_data:

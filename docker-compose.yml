@@ -1,12 +1,38 @@
 version: '3.8'
 
 services:
+  postgres:
+    image: postgres:13
+    container_name: todo_app_postgres
+    environment:
+      POSTGRES_DB: todo_app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   todo-app:
     build: .
+    container_name: todo_app_backend
     ports:
       - "8080:8080"
     environment:
-      - SPRING_PROFILES_ACTIVE=jpa
-      - SPRING_DATASOURCE_URL=jdbc:h2:mem:testdb
-      - SPRING_H2_CONSOLE_ENABLED=true
+      - SPRING_PROFILES_ACTIVE=postgresql
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/todo_app
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=password
+    depends_on:
+      postgres:
+        condition: service_healthy
     restart: unless-stopped
+
+volumes:
+  postgres_data:

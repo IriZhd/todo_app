@@ -48,7 +48,7 @@ class TaskServiceTest {
 
     @Test
     void getAllUserTasks_Success() {
-        when(taskRepository.findByUserId(1L)).thenReturn(Arrays.asList(testTask));
+        when(taskRepository.findPendingByUserId(1L)).thenReturn(Arrays.asList(testTask));
 
         List<Task> result = taskService.getAllUserTasks(1L);
 

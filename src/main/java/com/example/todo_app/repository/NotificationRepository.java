@@ -1,14 +1,17 @@
 package com.example.todo_app.repository;
 
 import com.example.todo_app.model.Notification;
-import java.util.List;
-import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
-public interface NotificationRepository {
-    Notification save(Notification notification);
-    Optional<Notification> findById(Long id);
-    List<Notification> findAll();
+import java.util.List;
+
+@Repository
+public interface NotificationRepository extends JpaRepository<Notification, Long> {
     List<Notification> findByUserId(Long userId);
-    List<Notification> findPendingByUserId(Long userId);
-    void deleteById(Long id);
+
+    @Query("SELECT n FROM Notification n WHERE n.userId = :userId AND n.read = false")
+    List<Notification> findPendingByUserId(@Param("userId") Long userId);
 }

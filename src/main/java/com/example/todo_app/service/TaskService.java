@@ -19,7 +19,7 @@ public class TaskService {
     }
 
     public List<Task> getAllUserTasks(Long userId) {
-        return taskRepository.findByUserId(userId);
+        return taskRepository.findByUserIdAndDeletedFalse(userId);
     }
 
     public List<Task> getPendingUserTasks(Long userId) {
@@ -27,7 +27,10 @@ public class TaskService {
     }
 
     public void deleteTask(Long id) {
-        taskRepository.deleteById(id);
+        taskRepository.findById(id).ifPresent(task -> {
+            task.setDeleted(true);
+            taskRepository.save(task);
+        });
     }
 
     public Task getTaskById(Long id) {

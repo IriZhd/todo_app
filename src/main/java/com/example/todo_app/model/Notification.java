@@ -1,13 +1,26 @@
 package com.example.todo_app.model;
 
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+@Entity
+@Table(name = "notifications")
 public class Notification {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false)
     private String message;
+
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
-    private boolean read;
+
+    @Column(nullable = false)
+    private boolean read = false;
+
+    @Column(name = "user_id", nullable = false)
     private Long userId;
 
     public Notification() {

@@ -1,16 +1,34 @@
 package com.example.todo_app.model;
 
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+@Entity
+@Table(name = "tasks")
 public class Task {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false)
     private String title;
+
     private String description;
+
+    @Column(name = "creation_date", nullable = false)
     private LocalDateTime creationDate;
+
+    @Column(name = "target_date", nullable = false)
     private LocalDateTime targetDate;
-    private boolean completed;
-    private boolean deleted;
+
+    @Column(nullable = false)
+    private boolean completed = false;
+
+    @Column(nullable = false)
+    private boolean deleted = false;
+
+    @Column(name = "user_id", nullable = false)
     private Long userId;
 
     public Task() {

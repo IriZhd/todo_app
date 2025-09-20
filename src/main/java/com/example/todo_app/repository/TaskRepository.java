@@ -1,14 +1,19 @@
 package com.example.todo_app.repository;
 
 import com.example.todo_app.model.Task;
-import java.util.List;
-import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
-public interface TaskRepository {
-    Task save(Task task);
-    Optional<Task> findById(Long id);
-    List<Task> findAll();
-    List<Task> findByUserId(Long userId);
-    List<Task> findPendingByUserId(Long userId);
-    void deleteById(Long id);
+import java.util.List;
+
+@Repository
+public interface TaskRepository extends JpaRepository<Task, Long> {
+    List<Task> findByUserIdAndDeletedFalse(Long userId);
+
+    @Query("SELECT t FROM Task t WHERE t.userId = :userId AND t.completed = false AND t.deleted = false")
+    List<Task> findPendingByUserId(@Param("userId") Long userId);
+
+    List<Task> findByDeletedFalse();
 }

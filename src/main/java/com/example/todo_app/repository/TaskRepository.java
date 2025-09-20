@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
@@ -16,4 +17,8 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     List<Task> findPendingByUserId(@Param("userId") Long userId);
 
     List<Task> findByDeletedFalse();
+
+    // Новый метод для поиска просроченных задач
+    @Query("SELECT t FROM Task t WHERE t.completed = false AND t.deleted = false AND t.targetDate < :currentDate")
+    List<Task> findOverdueTasks(@Param("currentDate") LocalDateTime currentDate);
 }
